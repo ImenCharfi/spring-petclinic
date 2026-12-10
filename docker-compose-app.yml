@@ -1,0 +1,33 @@
+services:
+  mysql-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: petclinic
+      MYSQL_USER: petclinic
+      MYSQL_PASSWORD: petclinic
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - petclinic-net
+
+  petclinic-app:
+    build: .
+    depends_on:
+      - mysql-db
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_URL: jdbc:mysql://mysql-db:3306/petclinic
+      MYSQL_USER: petclinic
+      MYSQL_PASS: petclinic
+    ports:
+      - "8085:8080"
+    restart: on-failure
+    networks:
+      - petclinic-net
+
+volumes:
+  mysql-data:
+
+networks:
+  petclinic-net:
